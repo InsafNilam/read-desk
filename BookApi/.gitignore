@@ -1,0 +1,54 @@
+# Build outputs
+bin/
+obj/
+out/
+*.exe
+*.dll
+*.pdb
+*.appx
+*.appxbundle
+*.msi
+*.msix
+*.msixbundle
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.userprefs
+*.vs/
+*.vscode/
+
+# Rider IDE
+.idea/
+*.sln.iml
+
+# NuGet packages
+*.nupkg
+*.snupkg
+packages/
+
+# ASP.NET / ASP.NET Core
+wwwroot/
+wwwroot/node_modules/
+*.db
+
+# Logs
+*.log
+
+# Temporary files
+*.cache
+*.tmp
+*.temp
+*.pid
+*.seed
+*.bak
+
+# ========================
+# Misc
+# ========================
+
+# OS files
+Thumbs.db
+ehthumbs.db
+.DS_Store
