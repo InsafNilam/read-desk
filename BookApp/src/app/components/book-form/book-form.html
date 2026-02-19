@@ -1,0 +1,289 @@
+<!-- book-form.component.html -->
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :host {
+    --ink: #1a1410;
+    --sepia: #8b6f47;
+    --cream: #faf6ef;
+    --parchment: #f0e8d8;
+    --gold: #c9963a;
+    --gold-light: #e8c97a;
+    --rust: #a0522d;
+    --sage: #6b7c5e;
+    --error: #c0392b;
+    --shadow: rgba(26, 20, 16, 0.1);
+
+    font-family: 'DM Sans', sans-serif;
+    display: block;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Section heading ── */
+  .form-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .form-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .form-heading h2 em {
+    font-style: italic;
+    color: var(--sepia);
+  }
+
+  .heading-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold-light), transparent);
+  }
+
+  /* ── Grid layout ── */
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem 1.4rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    animation: fieldIn 0.45s ease both;
+  }
+
+  .field:nth-child(1) { animation-delay: 0.05s; }
+  .field:nth-child(2) { animation-delay: 0.10s; }
+  .field:nth-child(3) { animation-delay: 0.15s; }
+  .field:nth-child(4) { animation-delay: 0.20s; }
+  .field.full         { grid-column: 1 / -1; animation-delay: 0.25s; }
+
+  label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sepia);
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 0.85rem;
+    font-size: 0.85rem;
+    color: var(--gold);
+    pointer-events: none;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.72rem 0.9rem 0.72rem 2.4rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid rgba(201, 150, 58, 0.25);
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input::placeholder {
+    color: rgba(139, 111, 71, 0.45);
+    font-weight: 300;
+  }
+
+  input:hover {
+    border-color: rgba(201, 150, 58, 0.45);
+    background: #ffffff;
+  }
+
+  input:focus {
+    border-color: var(--gold);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(201, 150, 58, 0.12), 0 1px 3px var(--shadow);
+  }
+
+  input:focus + .focus-bar { opacity: 1; }
+
+  .input-wrap:focus-within .input-icon {
+    color: var(--rust);
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.5;
+    cursor: pointer;
+    filter: sepia(1) hue-rotate(-20deg);
+  }
+
+  /* ── Submit button ── */
+  .btn-wrap {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.4rem;
+    animation: fieldIn 0.45s 0.3s ease both;
+  }
+
+  button[type="submit"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.78rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(135deg, var(--rust) 0%, var(--gold) 100%);
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(160, 82, 45, 0.3), 0 1px 2px rgba(0,0,0,0.1);
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    overflow: hidden;
+  }
+
+  button[type="submit"]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+
+  button[type="submit"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(160, 82, 45, 0.35), 0 2px 4px rgba(0,0,0,0.1);
+    filter: brightness(1.04);
+  }
+
+  button[type="submit"]:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(160, 82, 45, 0.2);
+  }
+
+  .btn-icon { font-size: 0.95rem; }
+
+  .btn-hint {
+    font-size: 0.75rem;
+    color: var(--sepia);
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  /* ── Animation ── */
+  @keyframes fieldIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 520px) {
+    form { grid-template-columns: 1fr; }
+    .field.full { grid-column: 1; }
+    .btn-wrap { grid-column: 1; flex-direction: column; align-items: flex-start; }
+  }
+</style>
+
+<!-- Heading -->
+<div class="form-heading">
+  <h2>Add a <em>New</em> Book</h2>
+  <div class="heading-rule"></div>
+</div>
+
+<!-- Form -->
+<form (ngSubmit)="submit()">
+
+  <!-- Title -->
+  <div class="field">
+    <label for="title">Title</label>
+    <div class="input-wrap">
+      <span class="input-icon">📖</span>
+      <input
+        id="title"
+        [(ngModel)]="formBook.title"
+        name="title"
+        placeholder="e.g. The Great Gatsby"
+        required
+      >
+    </div>
+  </div>
+
+  <!-- Author -->
+  <div class="field">
+    <label for="author">Author</label>
+    <div class="input-wrap">
+      <span class="input-icon">✍️</span>
+      <input
+        id="author"
+        [(ngModel)]="formBook.author"
+        name="author"
+        placeholder="e.g. F. Scott Fitzgerald"
+        required
+      >
+    </div>
+  </div>
+
+  <!-- ISBN -->
+  <div class="field">
+    <label for="isbn">ISBN</label>
+    <div class="input-wrap">
+      <span class="input-icon">🔢</span>
+      <input
+        id="isbn"
+        [(ngModel)]="formBook.isbn"
+        name="isbn"
+        placeholder="e.g. 978-3-16-148410-0"
+        required
+      >
+    </div>
+  </div>
+
+  <!-- Publication Date -->
+  <div class="field">
+    <label for="publicationDate">Publication Date</label>
+    <div class="input-wrap">
+      <span class="input-icon">📅</span>
+      <input
+        id="publicationDate"
+        [(ngModel)]="formBook.publicationDate"
+        name="publicationDate"
+        type="date"
+        required
+      >
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="btn-wrap">
+    <button type="submit">
+      <span class="btn-icon">＋</span>
+      Add to Collection
+    </button>
+    <span class="btn-hint">All fields are required</span>
+  </div>
+
+</form>

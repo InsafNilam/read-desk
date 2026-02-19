@@ -1,0 +1,442 @@
+<!-- book-list.component.html -->
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :host {
+    --ink: #1a1410;
+    --sepia: #8b6f47;
+    --cream: #faf6ef;
+    --parchment: #f0e8d8;
+    --gold: #c9963a;
+    --gold-light: #e8c97a;
+    --rust: #a0522d;
+    --sage: #6b7c5e;
+    --error: #b94040;
+    --shadow: rgba(26, 20, 16, 0.08);
+
+    font-family: 'DM Sans', sans-serif;
+    display: block;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Heading ── */
+  .list-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .list-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .list-heading h2 em { font-style: italic; color: var(--sepia); }
+
+  .heading-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold-light), transparent);
+  }
+
+  .book-count {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--parchment);
+    border: 1px solid rgba(201,150,58,0.25);
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* ── Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 3px;
+    border: 1px solid rgba(201, 150, 58, 0.2);
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead tr { background: linear-gradient(135deg, #2c1f14 0%, #3d2a18 100%); }
+
+  thead th {
+    padding: 0.9rem 1.1rem;
+    font-size: 0.67rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  thead th:first-child { padding-left: 1.4rem; }
+  thead th.col-actions { text-align: center; }
+
+  tbody tr.data-row {
+    border-bottom: 1px solid rgba(201, 150, 58, 0.12);
+    background: #ffffff;
+    transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+    animation: rowIn 0.4s ease both;
+  }
+
+  tbody tr.data-row:nth-child(odd)  { background: #ffffff; }
+  tbody tr.data-row:nth-child(even) { background: var(--cream); }
+
+  tbody tr.data-row:hover {
+    background: #fffbf4 !important;
+    transform: translateX(3px);
+  }
+
+  /* Active edit highlight */
+  tbody tr.data-row.is-editing {
+    background: rgba(201, 150, 58, 0.06) !important;
+    transform: translateX(3px);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+
+  tbody tr:nth-child(1) { animation-delay: 0.04s; }
+  tbody tr:nth-child(2) { animation-delay: 0.08s; }
+  tbody tr:nth-child(3) { animation-delay: 0.12s; }
+  tbody tr:nth-child(4) { animation-delay: 0.16s; }
+  tbody tr:nth-child(5) { animation-delay: 0.20s; }
+  tbody tr:nth-child(6) { animation-delay: 0.24s; }
+  tbody tr:nth-child(7) { animation-delay: 0.28s; }
+  tbody tr:nth-child(8) { animation-delay: 0.32s; }
+
+  td {
+    padding: 0.9rem 1.1rem;
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  td:first-child { padding-left: 1.4rem; }
+
+  /* ── Cell types ── */
+  .cell-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .cell-author { color: var(--sepia); font-weight: 400; }
+
+  .cell-isbn {
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    color: var(--sage);
+    background: var(--parchment);
+    padding: 0.25rem 0.55rem;
+    border-radius: 2px;
+    border: 1px solid rgba(107,124,94,0.2);
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .cell-date { font-size: 0.82rem; color: var(--sepia); font-weight: 300; white-space: nowrap; }
+  .cell-actions { text-align: center; white-space: nowrap; }
+
+  /* ── Buttons ── */
+  .btn-delete,
+  .btn-edit,
+  .btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    cursor: pointer;
+    background: transparent;
+    border: 1.5px solid transparent;
+    margin: 0 0.2rem;
+    transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.15s;
+  }
+
+  .btn-delete { color: var(--error); border-color: rgba(185,64,64,0.3); }
+  .btn-delete:hover { background: var(--error); border-color: var(--error); color: #fff; transform: scale(1.04); }
+
+  .btn-edit { color: var(--sepia); border-color: rgba(139,111,71,0.3); }
+  .btn-edit:hover { background: var(--sepia); border-color: var(--sepia); color: #fff; transform: scale(1.04); }
+
+  /* Cancel/close shown when row is active */
+  .btn-cancel { color: var(--gold); border-color: rgba(201,150,58,0.4); }
+  .btn-cancel:hover { background: var(--gold); border-color: var(--gold); color: #fff; transform: scale(1.04); }
+
+  .btn-delete:active,
+  .btn-edit:active,
+  .btn-cancel:active { transform: scale(0.97); }
+
+  /* ── Inline edit panel row ── */
+  tr.edit-row { background: transparent !important; border: none; }
+  tr.edit-row > td { padding: 0; border: none; }
+
+  .edit-panel-wrap {
+    /* CSS grid trick for smooth height animation */
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: slideOpen 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+    overflow: hidden;
+  }
+
+  .edit-panel-wrap.closing {
+    animation: slideClose 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .edit-panel-wrap > div { min-height: 0; } /* required for grid trick */
+
+  .edit-panel {
+    margin: 0.25rem 0.75rem 1rem;
+    background: #ffffff;
+    border: 1px solid rgba(201, 150, 58, 0.28);
+    border-radius: 4px;
+    box-shadow:
+      0 6px 24px rgba(26, 20, 16, 0.1),
+      inset 0 0 0 1px rgba(255,255,255,0.7);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Gold-to-rust top stripe */
+  .edit-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--rust), var(--gold), var(--gold-light));
+  }
+
+  .edit-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.25rem 0.7rem;
+    border-bottom: 1px solid var(--parchment);
+  }
+
+  .edit-panel-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .edit-badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(90deg, var(--rust), var(--gold));
+    border-radius: 20px;
+    padding: 0.2rem 0.65rem;
+  }
+
+  .edit-book-name {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--sepia);
+  }
+
+  .btn-panel-close {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--parchment);
+    border: 1px solid rgba(201,150,58,0.2);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--sepia);
+    line-height: 1;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .btn-panel-close:hover {
+    background: var(--error);
+    border-color: var(--error);
+    color: #fff;
+    transform: rotate(90deg) scale(1.1);
+  }
+
+  .edit-panel-body { padding: 1.25rem 1.25rem 1.5rem; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    padding: 3.5rem 1.5rem;
+    text-align: center;
+    border: 1.5px dashed rgba(201, 150, 58, 0.25);
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--cream), var(--parchment));
+    animation: rowIn 0.5s ease both;
+  }
+
+  .empty-icon { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; opacity: 0.5; }
+
+  .empty-state p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--sepia);
+    opacity: 0.75;
+  }
+
+  .empty-state span {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--sepia);
+    opacity: 0.5;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Animations ── */
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideOpen {
+    from { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
+    to   { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideClose {
+    from { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); }
+    to   { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .cell-isbn { font-size: 0.7rem; }
+    td, thead th { padding: 0.75rem 0.75rem; }
+    td:first-child, thead th:first-child { padding-left: 0.75rem; }
+    .btn-delete, .btn-edit, .btn-cancel { padding: 0.35rem 0.6rem; font-size: 0.7rem; }
+    .edit-panel { margin: 0.25rem 0.25rem 0.75rem; }
+  }
+</style>
+
+<!-- ── Heading ── -->
+<div class="list-heading">
+  <h2>Your <em>Collection</em></h2>
+  <div class="heading-rule"></div>
+  <span class="book-count">{{ books.length }} {{ books.length === 1 ? 'volume' : 'volumes' }}</span>
+</div>
+
+<!-- ── Table ── -->
+<ng-container *ngIf="books.length > 0; else emptyState">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>ISBN</th>
+          <th>Published</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let book of books">
+
+          <!-- Data row -->
+          <tr class="data-row" [class.is-editing]="selectedBook?.id === book.id">
+            <td><span class="cell-title">{{ book.title }}</span></td>
+            <td><span class="cell-author">{{ book.author }}</span></td>
+            <td><span class="cell-isbn">{{ book.isbn }}</span></td>
+            <td><span class="cell-date">{{ book.publicationDate | date: 'MMM d, yyyy' }}</span></td>
+            <td class="cell-actions">
+
+              <button class="btn-delete"
+                      (click)="deleteBook(book.id)"
+                      title="Remove from collection">
+                ✕ Remove
+              </button>
+
+              <!-- Toggles between Edit ↔ Close depending on active row -->
+              <ng-container *ngIf="selectedBook?.id === book.id && !isClosing; else showEdit">
+                <button class="btn-cancel"
+                        (click)="cancelEdit()"
+                        title="Discard changes">
+                  ↑ Close
+                </button>
+              </ng-container>
+              <ng-template #showEdit>
+                <button class="btn-edit"
+                        (click)="editBook(book)"
+                        title="Edit this book">
+                  ✏️ Edit
+                </button>
+              </ng-template>
+
+            </td>
+          </tr>
+
+          <!-- Inline edit panel — slides open beneath the active row -->
+          <tr *ngIf="selectedBook?.id === book.id" class="edit-row">
+            <td colspan="5">
+              <div class="edit-panel-wrap" [class.closing]="isClosing">
+                <div>
+                  <div class="edit-panel">
+
+                    <div class="edit-panel-header">
+                      <div class="edit-panel-label">
+                        <span class="edit-badge">Editing</span>
+                        <span class="edit-book-name">{{ selectedBook?.title }}</span>
+                      </div>
+                      <button class="btn-panel-close"
+                              (click)="cancelEdit()"
+                              title="Close without saving">✕</button>
+                    </div>
+
+                    <div class="edit-panel-body">
+                      <app-book-form
+                        [book]="selectedBook"
+                        (save)="saveBook($event)">
+                      </app-book-form>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
+
+<!-- ── Empty state ── -->
+<ng-template #emptyState>
+  <div class="empty-state">
+    <span class="empty-icon">📭</span>
+    <p>Your library awaits its first volume.</p>
+    <span>Add a book above to begin your collection.</span>
+  </div>
+</ng-template>
